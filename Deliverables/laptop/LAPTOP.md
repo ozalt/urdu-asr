@@ -1,56 +1,35 @@
-# Laptop kit: run, measure, record
+# Run it on your own CPU
 
-Everything here runs on the laptop's CPU, offline after the first run. Tested target: Kubuntu, Intel i5-1145G7,
-12 GB RAM, Python 3. Nothing to `pip install`.
+Transcribe Urdu speech to Urdu script and Roman Urdu on an ordinary computer: no GPU, no account, and no internet
+after the first run. Everything goes through one script, `laptop.py`.
 
-You bring back two things: **`laptop-results.zip`** (made by step 2) and **the demo video** (step 4).
+## Requirements
 
-## 1. Unpack (2 min)
+- Linux x86-64 (the script downloads a prebuilt llama.cpp for Ubuntu; other distributions usually work too)
+- Python 3.9 or newer; nothing to `pip install`
+- About 4 GB of free RAM (the model peaks near 2.3 GB) and 2 GB of disk for the model files
+- `ffmpeg` only if your audio is not plain `.wav` (`sudo apt install ffmpeg`)
 
-Copy `urdu-asr-laptop-kit.zip` to the laptop, then:
-
-```bash
-cd ~ && unzip urdu-asr-laptop-kit.zip && cd urdu-asr-laptop-kit
-python3 --version            # 3.9 or newer
-```
-
-`models/` already holds our model. The first run also downloads, once:
-- llama.cpp (prebuilt for Ubuntu, 23 MB), into `llama.cpp/`
-- the original Qwen3-ASR-0.6B in the same format (1 GB, from `ggml-org`), for the before/after comparison
-
-So be online for the first run. After that, no internet is needed.
-
-## 2. Benchmark (about 10 to 15 min)
-
-Plug in the charger (on battery the CPU slows down), close the browser and other heavy apps, then:
+## Get the files
 
 ```bash
-python3 laptop.py bench
+git clone https://github.com/ozalt/urdu-asr
+cd urdu-asr/Deliverables/laptop
+python3 --version
 ```
 
-It runs 20 FLEURS test clips the model never saw through:
-1. the original model, left to pick the language (it writes Hindi script);
-2. the original model, told the language is Urdu;
-3. our model in two sizes, Q8_0 and Q4_K_M, writing Urdu script and then Roman Urdu.
+The repo includes 20 unseen test clips in `samples/`, used by the benchmark and the demo's "Unseen test clip" picker.
 
-For each it prints the word error rate, character error rate and **real-time factor**: seconds of work per second of
-audio, so 0.25 means a 10-second clip is transcribed in 2.5 seconds. At the end it shows two tables, then packs
-`results/` into **`laptop-results.zip`**. Bring that zip back; it also records the CPU, RAM and OS automatically.
+## First run
 
-**No laptop at hand?** Run it on any Linux PC limited to laptop-like resources (4 physical cores, 8 GB RAM); the
-report records the limits it ran under:
+The first command you run downloads, once:
+- llama.cpp (prebuilt, 23 MB) into `llama.cpp/`
+- the Urdu model files from [Hugging Face](https://huggingface.co/zaltahir/qwen3-asr-0.6b-urdu) into `models/`
+- for `demo` and `bench`, the original Qwen3-ASR-0.6B (1 GB, from `ggml-org`) for the before/after comparison
 
-```bash
-lscpu -e=CPU,CORE                         # pick 4 CPUs on 4 different cores (here 0-3)
-systemd-run --user --scope -p MemoryMax=8G taskset -c 0-3 python3 laptop.py bench --threads 4
-```
+Downloads that finished are kept, so a failed run continues where it stopped.
 
-A desktop core is faster than a laptop core, so a real laptop will be somewhat slower than such a run.
-
-If it is very slow, try `python3 laptop.py bench --threads 8`. The default is one thread per physical core (4 on an
-i5-1145G7), usually the fastest.
-
-## 3. Use it (5 min)
+## Transcribe your own audio
 
 ```bash
 python3 laptop.py demo
@@ -81,31 +60,50 @@ python3 laptop.py transcribe ~/voice-notes/
 
 Every recording becomes `transcripts/<name>.txt`: Urdu first, then Roman Urdu.
 
-## 4. Record the video (2 to 3 minutes long)
+## Benchmark (optional, 10 to 15 minutes)
 
-Before recording, put one or two **real Urdu voice notes** (yours, or a relative's with permission) in a folder, ideally
-30 seconds to 2 minutes long. Install a screen recorder once: `sudo apt install obs-studio` (or Spectacle, if your
-version has "Record screen"). Record the full screen at 1080p, with the microphone on.
+Plug in the charger (on battery the CPU slows down), close heavy apps, then:
 
-Suggested script:
+```bash
+python3 laptop.py bench
+```
 
-| Time | Show | Say |
-| --- | --- | --- |
-| 0:00 to 0:20 | The demo page | The problem: Pakistanis send Urdu voice notes all day and type in Roman Urdu; Urdu speech-to-text is poor and usually goes to the cloud |
-| 0:20 to 0:35 | Terminal: `lscpu \| head -15`, `free -h`, then **turn Wi-Fi off** | "A normal laptop: i5, 12 GB, no GPU, and now no internet." |
-| 0:35 to 0:45 | `python3 laptop.py demo` | One command |
-| 0:45 to 1:25 | **Transcribe** tab: upload a real voice note | Text appears part by part in Urdu and Roman Urdu; press Copy and paste it into a chat or a document |
-| 1:25 to 1:45 | Record yourself saying a sentence | Works on a live voice too |
-| 1:45 to 2:15 | **Compare** tab, an unseen test clip | Proof the training worked: the original model writes Hindi script even when told Urdu; ours matches the human transcript |
-| 2:15 to 2:40 | Terminal: `python3 laptop.py transcribe ~/voice-notes/`, then open a `.txt` | A whole folder at once, for interviews or lectures |
-| 2:40 to 3:00 | `results/summary.md` and the Hugging Face page | Numbers (word errors 51% to 25%, model under 1 GB, about 2 GB RAM); what still fails (loanwords, other languages degrade); where to get it |
+It runs the 20 FLEURS test clips (the model never saw them) through:
+1. the original model, left to pick the language (it writes Hindi script);
+2. the original model, told the language is Urdu;
+3. the fine-tuned model in two sizes, Q8_0 and Q4_K_M, writing Urdu script and then Roman Urdu.
 
-Keep it under 3 minutes. Upload it to YouTube as **Unlisted** (public link, not listed in search) and send me the link.
+For each it prints the word error rate (WER), character error rate (CER) and **real-time factor**: seconds of work per
+second of audio, so 0.25 means a 10-second clip is transcribed in 2.5 seconds. Below 1 is faster than real time.
+Results are written to `results/` (`summary.md`, per-clip outputs, server logs) and packed into `laptop-results.zip`,
+along with the CPU, RAM and OS.
+
+The default is one thread per physical core, usually the fastest; change it with `--threads N`. To mimic a smaller
+machine on a bigger one (4 cores, 8 GB):
+
+```bash
+lscpu -e=CPU,CORE                         # pick 4 CPUs on 4 different cores (here 0-3)
+systemd-run --user --scope -p MemoryMax=8G taskset -c 0-3 python3 laptop.py bench --threads 4
+```
+
+### Reference results
+
+Ryzen 5 7600 limited to 4 cores and 8 GB RAM, CPU only (full report: [results/cpu_bench](../../results/cpu_bench/summary.md)):
+
+| Run | WER / CER | Real-time factor | Peak RAM |
+| --- | --- | --- | --- |
+| Base, told Urdu | 74.9% / 55.8% | 0.30 | 2.5 GB |
+| Fine-tuned Q8_0, Urdu | 22.1% / 9.3% | 0.28 | 2.3 GB |
+| Fine-tuned Q8_0, Roman Urdu | 30.6% / 12.0% | 0.21 | 2.3 GB |
+| Fine-tuned Q4_K_M, Urdu | 23.5% / 9.9% | 0.21 | 2.2 GB |
+
+Your numbers will differ with the CPU. Lower WER/CER is better; Q4_K_M is smaller and a little faster, at a cost of
+a few points of WER. Roman Urdu scores worse mainly because it has no fixed spelling ("nahi" / "nahin").
 
 ## Troubleshooting
 
 - **`llama-server for ... stopped`**: open `results/server_<name>.log`; the last lines say why (usually out of memory:
-  close apps and re-run).
+  close other apps and re-run).
 - **Microphone gives nothing**: check the input device in the system settings (Plasma: Audio volume, Input devices);
   Firefox and Chrome both allow the microphone on `127.0.0.1`.
 - **Port already in use**: for the page, `python3 laptop.py demo --port 8010`. The models use ports 8081 to 8083;

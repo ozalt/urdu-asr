@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Assemble the laptop kit: scripts + 20 unseen FLEURS test clips + our GGUF files -> Deliverables/urdu-asr-laptop-kit.zip
-# Copy the zip to the laptop and follow LAPTOP.md inside it. Safe to re-run.
+# Build an offline bundle: scripts + 20 unseen FLEURS test clips + the GGUF files -> Deliverables/urdu-asr-laptop-kit.zip
+# For maintainers (needs a trained model in runs/). Unzip it on any Linux PC and follow LAPTOP.md inside. Safe to re-run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 KIT=Deliverables/urdu-asr-laptop-kit

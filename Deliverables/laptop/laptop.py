@@ -1,9 +1,9 @@
-"""Laptop kit: run the quantized Urdu speech model on this computer's CPU, measure it, and pack the evidence.
+"""Run the quantized Urdu speech model on this computer's CPU: browser app, batch transcription, benchmark.
 Linux x86-64, Python 3.9+, standard library only. See LAPTOP.md.
 
     python3 laptop.py demo                  # http://127.0.0.1:8000 : record or upload Urdu speech (any length)
     python3 laptop.py transcribe notes/     # every recording in a folder -> transcripts/<name>.txt (Urdu + Roman)
-    python3 laptop.py bench                 # ~10 min: base vs fine-tuned on 20 unseen clips -> laptop-results.zip
+    python3 laptop.py bench                 # ~10 min: base vs fine-tuned on 20 unseen clips -> results/ and laptop-results.zip
 
 First run downloads llama.cpp (prebuilt, CPU) and any model file missing from models/.
 """
@@ -27,7 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.append(str(HERE.parent.parent))  # in the git repo, these two live at the root; in the kit, next to this file
+sys.path.append(str(HERE.parent.parent))  # in the git repo, these two live at the root; in the downloadable kit, next to this file
 import llama_client  # noqa: E402
 from common import for_scoring  # noqa: E402
 

@@ -128,8 +128,8 @@ print(model.transcribe(audio=["clip.wav"], language="Urdu")[0].text)
 print(model.transcribe(audio=["clip.wav"], language="Roman urdu")[0].text)
 ```
 
-For a one-command laptop setup (benchmark + browser demo with microphone) see the
-[laptop kit]({GITHUB}/tree/main/Deliverables/laptop). Code, training scripts and the full write-up: [{GITHUB}]({GITHUB}).
+To run it on your own CPU (browser demo with microphone, folder transcription, benchmark) see the
+[CPU guide]({GITHUB}/blob/main/Deliverables/laptop/LAPTOP.md). Code, training scripts and the full write-up: [{GITHUB}]({GITHUB}).
 
 ## Training
 
